@@ -115,7 +115,7 @@ git clone https://github.com/tuusuario/appsmoviles.git
 2. Abrir el proyecto en Android Studio
 3. Agregar el archivo `google-services.json` en la carpeta `/app` (obtenido desde Firebase Console)
 4. Sincronizar Gradle
-5. Ejecutar en emulador o dispositivo físico (mínimo API 21)
+5. Ejecutar en emulador o dispositivo físico
 
 ---
 
