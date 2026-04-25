@@ -31,8 +31,7 @@ Aplicación móvil Android desarrollada para una empresa de distribución de ali
 
 | Usuario | Versión Android | API Level |
 |---|---|---|
-| Administrador | Android 5.0 Lollipop | API 21 |
-| Clientes | Android 8.0 Oreo | API 26 |
+| Admin y Clientes | Android 8.0 Oreo | API 26 |
 
 ---
 
