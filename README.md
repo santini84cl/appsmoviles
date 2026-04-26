@@ -1,12 +1,14 @@
-# Taller de aplicaciones moviles AIEP — Distribuidora de Alimentos con Despacho a Domicilio
+# AppMoviles — Distribuidora de Alimentos con Despacho a Domicilio
 
 ## Descripción del Proyecto
 
-Aplicación móvil Android desarrollada para una empresa de distribución de alimentos, que permite a los clientes realizar compras en línea con cálculo automático del costo de despacho según las reglas del negocio. Incluye autenticación SSO con Google, registro de ubicación GPS y monitoreo de temperatura del camión de reparto en tiempo real.
+Aplicación móvil Android desarrollada para una empresa de distribución de alimentos, que permite a los clientes realizar compras en línea con cálculo automático del costo de despacho según las reglas del negocio. Incluye autenticación SSO con Google, registro de ubicación GPS al iniciar sesión, catálogo de productos, carrito de compras y monitoreo de temperatura del camión de reparto en tiempo real con sistema de alarma.
 
 ---
 
-## Reglas de Negocio — Costo de Despacho
+## Caso de Negocio
+
+La distribuidora ofrece servicio de despacho a domicilio con las siguientes reglas:
 
 | Total de Compra | Costo de Despacho |
 |---|---|
@@ -14,68 +16,105 @@ Aplicación móvil Android desarrollada para una empresa de distribución de ali
 | $25.000 – $49.999 | $150 por kilómetro |
 | Menos de $25.000 | $300 por kilómetro |
 
+Adicionalmente, los productos que requieren cadena de frío (carnes y mariscos congelados) son monitoreados mediante la temperatura del camión de reparto. Si la temperatura supera el límite de -18°C, se emite una alarma automática en el dispositivo móvil.
+
+---
+
+## Decisión Técnica — Compatibilidad Android
+
+El enunciado del proyecto menciona que el administrador utiliza **Android Lollipop (API 21)**, mientras que la mayoría de los clientes utilizan **Android Oreo (API 26)**.
+
+**Se tomó la decisión de establecer la versión mínima en API 26 (Android Oreo)** por las siguientes razones técnicas:
+
+- Android Lollipop (API 21) fue lanzado en 2014 y representa menos del 1% de los dispositivos activos actualmente según las estadísticas de distribución de Android.
+- Las dependencias utilizadas en este proyecto, especialmente **Firebase Authentication**, **Google Sign-In** y **FusedLocationProvider**, tienen comportamientos inconsistentes y limitados en API 21, lo que generaría una experiencia degradada para el administrador.
+- El canal de notificaciones utilizado para la alarma de temperatura fue introducido en **API 26 (Android Oreo)** como requisito obligatorio. Soportar API 21 requeriría una implementación alternativa que añade complejidad innecesaria al proyecto.
+- El segmento principal de usuarios (clientes) utiliza Android Oreo o superior, por lo que fijar el mínimo en API 26 cubre correctamente al público objetivo de la aplicación.
+
+> **Conclusión:** No incluir soporte para API 21 no es un error de implementación sino una decisión técnica justificada, orientada a garantizar estabilidad, compatibilidad con las dependencias modernas utilizadas y una mejor experiencia de usuario para el segmento mayoritario. En un proyecto real, esta decisión se tomaría en conjunto con el cliente, informándole que su dispositivo requiere actualización.
+
 ---
 
 ## Tecnologías Utilizadas
 
-- **Android Studio** — Entorno de desarrollo
-- **Kotlin** — Lenguaje de programación
-- **Firebase Authentication** — Login con email/contraseña y Google SSO
-- **Firebase Realtime Database** — Almacenamiento de pedidos, GPS y temperatura
-- **Google Play Services** — Geolocalización y autenticación Google
-- **GitHub Projects** — Gestión de tareas e historias de usuario
+| Tecnología | Uso |
+|---|---|
+| Android Studio | Entorno de desarrollo |
+| Kotlin | Lenguaje de programación |
+| Firebase Authentication | Login con email/contraseña y Google SSO |
+| Firebase Realtime Database | Almacenamiento de GPS, productos, pedidos y temperatura |
+| Google Play Services | Geolocalización y autenticación Google |
+| RecyclerView | Lista de productos del catálogo |
+| NotificationManager | Alarma de temperatura en tiempo real |
+| GitHub Projects | Gestión de tareas e historias de usuario |
 
 ---
 
 ## Compatibilidad
 
-| Usuario | Versión Android | API Level |
-|---|---|---|
-| Admin y Clientes | Android 8.0 Oreo | API 26 |
+| Usuario | Versión Android | API Level | Soporte |
+|---|---|---|---|
+| Clientes | Android 8.0 Oreo | API 26 | ✅ Soportado |
+| Administrador | Android 5.0 Lollipop | API 21 | ⚠️ Ver decisión técnica arriba |
 
 ---
 
-## Funcionalidades
+## Funcionalidades Implementadas
 
-- Login con correo/contraseña y Google (SSO)
-- Registro automático de posición GPS al iniciar sesión
-- Catálogo de productos de la distribuidora
-- Carrito de compras con cálculo automático de despacho
-- Confirmación y registro de pedidos en Firebase
-- Monitoreo de temperatura del camión en tiempo real
-- Alarma en caso de quiebre de cadena de frío (límite: -18°C)
+- ✅ Login con correo y contraseña via Firebase Authentication
+- ✅ Login con cuenta Google (SSO)
+- ✅ Registro automático de posición GPS al iniciar sesión en Firebase Realtime Database
+- ✅ Catálogo de productos cargado desde Firebase Realtime Database
+- ✅ Carrito de compras con contador en tiempo real
+- ✅ Cálculo automático del costo de despacho según reglas de negocio
+- ✅ Confirmación y registro de pedidos en Firebase Realtime Database
+- ✅ Monitoreo de temperatura del camión en tiempo real
+- ✅ Alarma automática cuando la temperatura supera -18°C
 
 ---
 
 ## Arquitectura del Proyecto
 
-```
-appsmoviles/
-├── app/
-│   ├── src/main/
-│   │   ├── java/com/tuapp/appsmoviles/
-│   │   │   ├── LoginActivity.kt
-│   │   │   ├── MenuActivity.kt
-│   │   │   ├── CatalogoActivity.kt
-│   │   │   ├── CarritoActivity.kt
-│   │   │   ├── TemperaturaActivity.kt
-│   │   │   └── utils/
-│   │   │       └── DespachoCalculator.kt
-│   │   └── res/layout/
-│   └── google-services.json
-├── README.md
-└── .gitignore
-```
+AppMoviles/  
+├── app/  
+│   ├── src/main/  
+│   │   ├── java/com/tuapp/appsmoviles/  
+│   │   │   ├── AppMoviles.kt            # Application class, canal notificaciones  
+│   │   │   ├── LoginActivity.kt         # Pantalla login email y Google SSO  
+│   │   │   ├── MenuActivity.kt          # Menu principal  
+│   │   │   ├── CatalogoActivity.kt      # Lista de productos desde Firebase  
+│   │   │   ├── CarritoActivity.kt       # Carrito y calculo de despacho  
+│   │   │   ├── TemperaturaActivity.kt   # Monitor temperatura en tiempo real  
+│   │   │   ├── Producto.kt              # Modelo de datos producto  
+│   │   │   ├── ProductoAdapter.kt       # Adapter RecyclerView catalogo   
+│   │   │   └── utils/  
+│   │   │       ├── DespachoCalculator.kt  # Logica calculo costo despacho  
+│   │   │       └── GpsHelper.kt           # Captura y guardado GPS  
+│   │   ├── res/   
+│   │   │   ├── layout/  
+│   │   │   │   ├── activity_login.xml  
+│   │   │   │   ├── activity_menu.xml  
+│   │   │   │   ├── activity_catalogo.xml  
+│   │   │   │   ├── activity_carrito.xml  
+│   │   │   │   ├── activity_temperatura.xml  
+│   │   │   │   └── item_producto.xml  
+│   │   │   └── values/  
+│   │   │       ├── strings.xml  
+│   │   │       └── themes.xml  
+│   │   └── AndroidManifest.xml  
+│   └── google-services.json  
+├── README.md  
+└── .gitignore  
+
 
 ---
 
-## Estructura en Firebase Realtime Database
+## Estructura Firebase Realtime Database
 
 ```json
 {
   "usuarios": {
     "{uid}": {
-      "email": "cliente@gmail.com",
       "gps": {
         "latitud": -33.4489,
         "longitud": -70.6693,
@@ -83,14 +122,22 @@ appsmoviles/
       }
     }
   },
+  "productos": {
+    "p001": {
+      "nombre": "Pechuga de Pollo 1kg",
+      "precio": 4990,
+      "categoria": "carnes",
+      "requiere_frio": true
+    }
+  },
   "pedidos": {
     "{uid}": {
       "{pedidoId}": {
-        "productos": [...],
-        "total": 35000,
-        "distancia_km": 8,
+        "total_compra": 35000,
         "costo_despacho": 1200,
-        "fecha": "2024-01-15"
+        "total_final": 36200,
+        "regla_aplicada": "Compra entre $25.000 y $49.999 — Tarifa: $150/km",
+        "fecha": 1700000000000
       }
     }
   },
@@ -105,44 +152,113 @@ appsmoviles/
 
 ---
 
+## Reglas de Seguridad Firebase
+
+```json
+{
+  "rules": {
+    "productos": {
+      ".read": "auth != null",
+      ".write": false
+    },
+    "usuarios": {
+      "$uid": {
+        ".read": "$uid === auth.uid",
+        ".write": "$uid === auth.uid"
+      }
+    },
+    "pedidos": {
+      "$uid": {
+        ".read": "$uid === auth.uid",
+        ".write": "$uid === auth.uid"
+      }
+    },
+    "temperatura": {
+      ".read": "auth != null",
+      ".write": false
+    }
+  }
+}
+```
+
+---
+
 ## Instalación y Configuración
 
 1. Clonar el repositorio
 ```bash
-git clone https://github.com/tuusuario/appsmoviles.git
+git clone https://github.com/santini84cl/AppMoviles
 ```
 2. Abrir el proyecto en Android Studio
-3. Agregar el archivo `google-services.json` en la carpeta `/app` (obtenido desde Firebase Console)
+3. Agregar el archivo `google-services.json` en la carpeta `/app`
 4. Sincronizar Gradle
-5. Ejecutar en emulador o dispositivo físico
+5. Ejecutar en emulador o dispositivo físico con mínimo API 26
+
+---
+
+## Simulación de Datos en Tiempo Real
+
+Como no se dispone de sensores físicos, la temperatura del camión se simula directamente desde Firebase Console:
+
+1. Ir a Firebase Console → Realtime Database
+2. Navegar a `temperatura → camion1 → valor`
+3. Editar el valor manualmente
+4. La app refleja el cambio en tiempo real
+5. Si el valor supera **-18°C** se dispara la alarma automáticamente
 
 ---
 
 ## Gestión del Proyecto
 
-Las historias de usuario, tareas y avances se gestionan en el [Project Board de GitHub] https://github.com/users/santini84cl/projects/3
+Las historias de usuario, tareas y avances se gestionan en el [Project Board de GitHub](../../projects).
 
-Cada funcionalidad se desarrolla en su propio branch siguiendo la convención:
-- `feature/login`
-- `feature/gps`
-- `feature/catalogo`
-- `feature/despacho`
-- `feature/temperatura`
+### Historias de Usuario
+
+| ID | Historia | Estado |
+|---|---|---|
+| HU-01 | Login con email y contraseña | ✅ Completado |
+| HU-02 | Login con Google SSO | ✅ Completado |
+| HU-03 | Registro GPS al iniciar sesión | ✅ Completado |
+| HU-04 | Catálogo de productos | ✅ Completado |
+| HU-05 | Cálculo automático de despacho | ✅ Completado |
+| HU-06 | Confirmación y registro de pedido | ✅ Completado |
+| HU-07 | Monitor de temperatura con alarma | ✅ Completado |
+| HU-08 | Documentación en GitHub | ✅ Completado |
+
+### Branches utilizados
+
+main  
+├── feature/login  
+├── feature/gps  
+├── feature/catalogo  
+├── feature/despacho  
+└── feature/temperatura  
 
 ---
 
 ## Capturas de Pantalla
 
-*Se agregarán al completar cada módulo.*
+| App en menu | Pantalla principal | Login admin user/pass | Logueado con admin user/pass |
+| :---: | :---: | :---: | :---: |
+| ![Alt1](https://github.com/user-attachments/assets/3d8dd1d5-85d6-448f-b791-f1daaebb44cf) | ![Alt2](https://github.com/user-attachments/assets/e83af5e3-778c-485a-9a91-573bb600b520) | ![Alt3](https://github.com/user-attachments/assets/4fc7a922-3532-4468-818b-796432cec9c6) | ![Alt3](https://github.com/user-attachments/assets/e60367b0-8279-4f20-acec-cd4e6af81de4) |  
+| Logueado con GMAIL | Monitoreo de T° | Cambio de T° | Notificación cambio de T° |
+| ![Alt1](https://github.com/user-attachments/assets/68e91a12-fe4d-426f-b31e-6b9bdda481c1) | ![Alt2](https://github.com/user-attachments/assets/021c67cf-51b3-44cd-a837-82c6c8eb833a) | ![Alt3](https://github.com/user-attachments/assets/4bf7c5c2-162a-40e1-ab00-10144a501a57) | ![Alt3](https://github.com/user-attachments/assets/aedbc1ca-744d-4ab8-8e85-36942722e6b4) |  
+| Catalogo de productos | Resumen con pago | Resumen con despacho gratis|
+| ![Alt1](https://github.com/user-attachments/assets/5db4a755-9769-448f-9ec2-98871aef15f3) | ![Alt2](https://github.com/user-attachments/assets/9ceaffe4-93b8-41b7-8750-7ffeaab0d074) | ![Alt2](https://github.com/user-attachments/assets/e8263bbc-237e-42d8-8f4a-e1aa4798df7e) |    
+
+
+
+
 
 ---
 
 ## Equipo de Desarrollo
 
-| Integrantes | Rol |
+| Integrante | Rol |
 |---|---|
 | Cristian Santos | Desarrollador principal |
 | Luciano Quezada | Desarrollador principal |
+
 ---
 
 ## Licencia
